@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Lab — Airflow Over a Wing</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/warmups.js"></script>
+<script src="js/lab.js"></script>
+</head>
+<body>
+<main>
+  <div class="lab-layout">
+    <aside class="lab-side">
+      <div id="nb-tabs"></div>
+      <div class="outline" id="outline"><div class="small muted" style="margin:10px 0 4px;font-weight:700">ON THIS PAGE</div></div>
+    </aside>
+    <section>
+      <h1 id="nb-title" style="margin-top:0">Python Lab</h1>
+      <p class="small muted" id="nb-source"></p>
+      <div class="py-status loading" id="py-status">
+        <span class="led"></span><span class="txt">Starting Python…</span>
+        <span class="hint small muted"></span>
+        <span class="spacer"></span>
+        <button class="btn sm" id="restart" title="Stop everything and start a fresh Python">⟲ Restart Python</button>
+        <button class="btn sm primary" id="run-all">▶▶ Run all cells</button>
+      </div>
+      <div id="cells"></div>
+      <p class="footer-note">Python runs locally in your browser with <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> (CPython compiled to WebAssembly) — the first visit downloads it from cdn.jsdelivr.net. Your edits are saved in this browser; “↺ Reset” restores the original code.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

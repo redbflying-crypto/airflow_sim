@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides + Notes — Airflow Over a Wing</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/common.js"></script>
+<script src="js/stages.js"></script>
+</head>
+<body>
+<main class="wide">
+  <div class="reader-top">
+    <button class="deck-tab" data-deck="math">1 · Maths prerequisites</button>
+    <button class="deck-tab" data-deck="physics">2 · Physics prerequisites</button>
+    <button class="deck-tab" data-deck="aero">3 · Airflow over a wing</button>
+    <span class="spacer"></span>
+    <label><input type="checkbox" id="sync" checked> Keep notes in sync with the slide</label>
+    <label><input type="checkbox" id="speaker" checked> Speaker notes</label>
+  </div>
+  <div class="reader">
+    <div class="pane-slides">
+      <div class="slide-stage"><img id="slide-img" alt="Slide"></div>
+      <div class="slide-ctrl">
+        <button class="btn sm" id="prev" title="Previous slide (←)">◀</button>
+        <span class="small muted" id="counter"></span>
+        <button class="btn sm" id="next" title="Next slide (→)">▶</button>
+        <span class="title" id="slide-title"></span>
+        <button class="btn sm" id="zoom" title="Full screen">⤢</button>
+      </div>
+      <div class="speaker" id="speaker-box"><b>Speaker notes:</b> <span id="speaker-text"></span></div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div class="pane-notes" id="notes"></div>
+  </div>
+</main>
+<script src="js/reader.js"></script>
+</body>
+</html>

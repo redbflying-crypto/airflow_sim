@@ -1,0 +1,274 @@
+{
+ "deck": "physics",
+ "title": "Physics Prerequisites",
+ "source": "Physics_Prerequisites_Slides.pptx",
+ "slides": [
+  {
+   "n": 1,
+   "img": "content/slides/physics/slide-01.png",
+   "has_img": true,
+   "tag": "",
+   "start": null,
+   "end": null,
+   "title": "Physical Foundations of Fluid Motion & Flight",
+   "text": [
+    "PREREQUISITE LECTURE 2  •  PHYSICS  •  75 MIN",
+    "Physical Foundations of / Fluid Motion & Flight",
+    "Continuity, Momentum Streams, Curvature Pressure, Energy (Bernoulli), / Viscosity, Reynolds Number & Navier–Stokes Intuition",
+    "PREPARES YOU FOR",
+    "Aerodynamic Airflow Simulation Over a Wing",
+    "CORE THEME",
+    "Classical Mechanics Applied to an Ocean of Air",
+    "BIG PAYOFF",
+    "Read Navier–Stokes as F = ma for a Drop of Air"
+   ],
+   "notes": "Start with the 1-cubic-meter box trick! Stretch your arms out: 'How heavy is the air inside this cube?' 1.225 kg—heavier than a full liter bottle of water! That single mental shift changes how students see flight forever."
+  },
+  {
+   "n": 2,
+   "img": "content/slides/physics/slide-02.png",
+   "has_img": true,
+   "tag": "75 MINUTES",
+   "start": null,
+   "end": null,
+   "title": "Physics Lecture Roadmap: Five Pillars of Fluid Motion",
+   "text": [
+    "75 MINUTES",
+    "Physics Lecture Roadmap: Five Pillars of Fluid Motion",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "2 / 13",
+    "Hook: Heavy Air",
+    "00–05 min",
+    "1 m³ of air weighs 1.225 kg & pushes with 101,325 Pa!",
+    "1. Streams & Newton",
+    "05–18 min",
+    "Continuity (A₁V₁ = A₂V₂) & Momentum (F = ṁ Δv).",
+    "2. Curvature",
+    "18–32 min",
+    "Centripetal force creates suction: ∂p/∂n = ρV²/R.",
+    "3. Energy (Bernoulli)",
+    "32–46 min",
+    "Static p + Dynamic ½ρV² = const & when it breaks.",
+    "4. Viscosity & Re",
+    "46–60 min",
+    "No-slip wall, τ = μ ∂u/∂y, Laminar vs. Turbulent & Re.",
+    "5. Navier–Stokes",
+    "60–75 min",
+    "F = ma for a fluid cube + dimensionless Cl, Cd, Cp."
+   ],
+   "notes": "Walk through the 5 physical laws—every one of them is classical Physics 101 extended from a solid block to a flowing stream of air."
+  },
+  {
+   "n": 3,
+   "img": "content/slides/physics/slide-03.png",
+   "has_img": true,
+   "tag": "05–18 MIN",
+   "start": 5,
+   "end": 18,
+   "title": "Layer 1: Newton's Laws for Continuous Streams of Air",
+   "text": [
+    "05–18 MIN",
+    "Layer 1: Newton's Laws for Continuous Streams of Air",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "3 / 13",
+    "Continuity: Mass Flow Rate (ṁ = ρ A V)",
+    "▸ Air Has Real Mass: ρ_air = 1.225 kg/m³ at sea level; p_atm = 101,325 Pa. / ▸ Incompressible Regime: Below ~100 m/s (Mach 0.3), air density stays nearly constant (ρ ≈ const). / ▸ Garden-Hose Law: Mass in/sec = Mass out/sec  ⇒  A₁ V₁ = A₂ V₂. / ▸ Key Consequence: Squeeze streamlines closer together → fluid MUST speed up!",
+    "Momentum Flux: F = ṁ Δv (Action = Reaction)",
+    "▸ From Billiard Balls to Rivers: F = m (Δv/Δt) = (Δm/Δt) Δv = ṁ Δv. / ▸ Fire-Hose Kick: Accelerating water forward pushes the firefighter backward. / ▸ Wing as a Deflector: A wing deflects ṁ kg/s of oncoming air downward by Δv_y. / ▸ Newton's 3rd Law: Wing pushes air DOWN ⇒ air pushes wing UP (L = ṁ |Δv_y|)!",
+    "AHA! #1:  Fluids obey the exact same Newton's Laws as solid blocks—just written 'per second' via mass flow rate ṁ = ρ A V!"
+   ],
+   "notes": "Emphasize the huge mass flow rate: even a 1-meter-span light wing sweeping a 1-meter vertical swath of air at 30 m/s interacts with ~37 kg of air every second!"
+  },
+  {
+   "n": 4,
+   "img": "content/slides/physics/slide-04.png",
+   "has_img": true,
+   "tag": "05–18 MIN",
+   "start": 5,
+   "end": 18,
+   "title": "Visualizing Continuity and Momentum Deflection",
+   "text": [
+    "05–18 MIN",
+    "Visualizing Continuity and Momentum Deflection",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "4 / 13",
+    "Left: Halving the flow area doubles velocity to conserve mass.   Right: Deflecting a horizontal airstream downward creates an equal and opposite upward Lift force."
+   ],
+   "notes": "Use the right diagram to preview why even a flat tilted plate (or a hand out a car window!) immediately generates lift."
+  },
+  {
+   "n": 5,
+   "img": "content/slides/physics/slide-05.png",
+   "has_img": true,
+   "tag": "18–32 MIN",
+   "start": 18,
+   "end": 32,
+   "title": "Layer 2: Circular Motion & Why Curving Flow Creates Suction",
+   "text": [
+    "18–32 MIN",
+    "Layer 2: Circular Motion & Why Curving Flow Creates Suction",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "5 / 13",
+    "The 'Rock on a String' Analogy for Air",
+    "▸ Circular Motion Recall: Bending a mass m at speed V around radius R requires inward centripetal force F = m V² / R. / ▸ Air Has No Strings! Only a higher pressure OUTSIDE the curve pushing toward a lower pressure INSIDE can bend an air parcel. / ▸ Cross-Stream Pressure Law: ∂p / ∂n = ρ V² / R   (n points outward from center of curvature). / ▸ Straight Flow Check: If R → ∞ (straight streamlines), ∂p/∂n = 0 — pressure stays uniform across the stream.",
+    "Direct Payoff on an Airplane Wing",
+    "▸ Over the Top Surface (Convex): Air curves downward around the wing → center of curvature is inside the wing → pressure DROPS at the upper skin (SUCTION!). / ▸ Under the Bottom Surface (Concave): Air deflects away from the tilted belly → pressure RISES at the lower skin (PUSH!). / ▸ Downhill Acceleration: Once suction exists above, oncoming air accelerates straight into the low-pressure valley!",
+    "AHA! #2:  Curved streamlines and cross-stream pressure drops are inseparable twins:  ∂p/∂n = ρV²/R  is why low pressure MUST form on top of a lifting wing!"
+   ],
+   "notes": "This is the single biggest conceptual unlock for undergraduates! Pause and let them check the sign: outer pressure > inner pressure ⇒ net force points inward toward the wing ⇒ air follows the curve!"
+  },
+  {
+   "n": 6,
+   "img": "content/slides/physics/slide-06.png",
+   "has_img": true,
+   "tag": "32–46 MIN",
+   "start": 32,
+   "end": 46,
+   "title": "Layer 3: Pressure, Kinetic Energy & Bernoulli's Equation",
+   "text": [
+    "32–46 MIN",
+    "Layer 3: Pressure, Kinetic Energy & Bernoulli's Equation",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "6 / 13",
+    "Bernoulli = Conservation of Energy per Cubic Meter",
+    "Units Check:   1 Pa = 1 N/m² = 1 (N·m)/m³ = 1 J/m³ ! /  / Along a steady, incompressible, frictionless streamline: /    p  +  ½ ρ V²  =  p₀  =  constant /  /    • p       = Static Pressure (random molecular push) /    • ½ρV²   = Dynamic Pressure q (directed kinetic energy/m³) /    • p₀      = Total (Stagnation) Pressure (at nose where V = 0) /  / Dimensionless Pressure Coefficient: /    C_p = (p − p_∞) / q_∞ = 1 − (V / U_∞)²",
+    "Watch Out: When Bernoulli BREAKS!",
+    "▸ Inside the Boundary Layer: Viscous friction converts mechanical energy into heat — total pressure p₀ drops! / ▸ Across Shockwaves (Mach > 0.8): Compressibility & entropy jump break incompressible Bernoulli. / ▸ Across Propellers / Pumps: External shaft work injects new energy into the stream. / ▸ Rule of Thumb: Use Bernoulli OUTSIDE the boundary layer; use Navier–Stokes INSIDE it!",
+    "AHA! #3:  1 Pascal = 1 Joule per cubic meter! Bernoulli is simply a frictionless roller-coaster trade between static pressure energy (p) and kinetic energy (½ρV²)."
+   ],
+   "notes": "Students LOVE the units trick: 1 Pa = 1 N/m² = 1 J/m³. Suddenly static pressure stops feeling mysterious—it's energy density! And clearly stating where Bernoulli breaks prevents lifelong misconceptions."
+  },
+  {
+   "n": 7,
+   "img": "content/slides/physics/slide-07.png",
+   "has_img": true,
+   "tag": "32–46 MIN",
+   "start": 32,
+   "end": 46,
+   "title": "Visualizing Curvature Suction & Bernoulli Energy Exchange",
+   "text": [
+    "32–46 MIN",
+    "Visualizing Curvature Suction & Bernoulli Energy Exchange",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "7 / 13",
+    "Left: Higher outer pressure bends airflow around the wing top.   Right: At 30 m/s (q_∞ = 551 Pa), speeding up to 1.4 U_∞ drops static pressure by −529 Pa!"
+   ],
+   "notes": "Point to the three stacked bars on the right: every bar hits the exact same dashed black total-pressure ceiling (p0 = const), while blue static pressure shrinks as red kinetic energy grows!"
+  },
+  {
+   "n": 8,
+   "img": "content/slides/physics/slide-08.png",
+   "has_img": true,
+   "tag": "46–60 MIN",
+   "start": 46,
+   "end": 60,
+   "title": "Layer 4: Viscosity, No-Slip & The Reynolds Number",
+   "text": [
+    "46–60 MIN",
+    "Layer 4: Viscosity, No-Slip & The Reynolds Number",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "8 / 13",
+    "1. No-Slip & Shear Stress",
+    "u = 0 at skin  |  τ = μ (∂u/∂y)",
+    "Molecules touching solid aluminum stick dead still! Faster air just millimeters above drags against slower air below, creating skin-friction shear τ_w.",
+    "2. Laminar vs. Turbulent",
+    "Orderly Sheets vs. Swirling Eddies",
+    "Laminar flow is smooth with low friction (polished gliders!). Turbulent flow mixes fast air toward the wall—higher friction, yet resists separation/stall longer!",
+    "3. Reynolds Number (Re)",
+    "Re = ρ U L / μ = U L / ν",
+    "Dimensionless ratio of Inertia to Viscosity! / • Fruit fly: Re ~ 10² (syrupy) / • NACA 0012 (30 m/s): Re ~ 10⁶ / • Boeing 787: Re ~ 3×10⁷",
+    "AHA! #4:  Even though air feels light and thin, the no-slip wall condition packs a massive velocity gradient ∂u/∂y into a millimeter-thin boundary layer that rules drag and stall!"
+   ],
+   "notes": "Ask why a golf ball has dimples! Dimples trip a laminar boundary layer into a turbulent one, which stays attached further around the back of the ball and shrinks the pressure wake—cutting total drag in half!"
+  },
+  {
+   "n": 9,
+   "img": "content/slides/physics/slide-09.png",
+   "has_img": true,
+   "tag": "46–60 MIN",
+   "start": 46,
+   "end": 60,
+   "title": "Inside the Boundary Layer: Shear & Velocity Profiles",
+   "text": [
+    "46–60 MIN",
+    "Inside the Boundary Layer: Shear & Velocity Profiles",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "9 / 13",
+    "Left: Zero velocity at the wall ramps up to U_∞ across the boundary layer.   Right: Turbulent profiles carry far more momentum near the wall—higher τ_w, stronger stall resistance."
+   ],
+   "notes": "Point right at y = 0 on the right plot: notice how the red turbulent curve hugs the horizontal axis steeply (huge ∂u/∂y ⇒ higher skin friction) while staying fuller near the skin."
+  },
+  {
+   "n": 10,
+   "img": "content/slides/physics/slide-10.png",
+   "has_img": true,
+   "tag": "60–72 MIN",
+   "start": 60,
+   "end": 72,
+   "title": "Layer 5: Assembling Navier–Stokes & Dimensionless Scaling",
+   "text": [
+    "60–72 MIN",
+    "Layer 5: Assembling Navier–Stokes & Dimensionless Scaling",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "10 / 13",
+    "Navier–Stokes = F = ma for a Tiny Fluid Cube",
+    "Mass Conservation (Incompressible): /    ∇ · u = 0 /  / Momentum Conservation (Newton's 2nd Law): /    ρ [ ∂u/∂t  +  (u · ∇)u ]   =   −∇p   +   μ ∇²u /  /    • ∂u/∂t      →  Unsteady change at a fixed point /    • (u · ∇)u   →  Convective accel (speeding up / curving) /    • −∇p        →  Downhill pressure force (drives LIFT) /    • μ ∇²u      →  Viscous shear between layers (drives DRAG)",
+    "Why Non-Dimensional Coefficients?",
+    "▸ Dynamic Similarity: A 20 cm wind-tunnel wing and a 20 m real wing behave identically if their shape and Reynolds number Re match! / ▸ Lift Coefficient (Cl / Cz): C_l = L / (½ ρ_∞ U_∞² c) — isolates pure shape & AoA performance. / ▸ Drag Coefficient (Cd / Cx): C_d = D / (½ ρ_∞ U_∞² c) — 1 drag count = 0.0001 Cx. / ▸ Next Lecture Bridge: OpenFOAM averages turbulent eddies into RANS to compute Cl and Cx!",
+    "AHA! #5:  Navier–Stokes isn't alien math—it is literally  m a = F_pressure + F_friction  for a drop of air! Drop μ → Bernoulli; average eddies → RANS CFD."
+   ],
+   "notes": "Celebrate the unity of both prerequisite lectures right here: students now recognize every symbol from the Math lecture AND feel the physical push of every term from the Physics lecture!"
+  },
+  {
+   "n": 11,
+   "img": "content/slides/physics/slide-11.png",
+   "has_img": true,
+   "tag": "60–72 MIN",
+   "start": 60,
+   "end": 72,
+   "title": "Flight Regimes Across Re & Navier–Stokes in Plain English",
+   "text": [
+    "60–72 MIN",
+    "Flight Regimes Across Re & Navier–Stokes in Plain English",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "11 / 13",
+    "Left: Our NASA NACA 0012 test sits at Re = 10⁶ (turbulent regime).   Right: Every aerodynamic model (Bernoulli, XFOIL, RANS) lives inside Navier–Stokes."
+   ],
+   "notes": "Point to the red bar (NASA NACA 0012 at Re = 1e6): that's the exact operating regime we will simulate in the main aerodynamics lecture!"
+  },
+  {
+   "n": 12,
+   "img": "content/slides/physics/slide-12.png",
+   "has_img": true,
+   "tag": "72–75 MIN",
+   "start": 72,
+   "end": 75,
+   "title": "Your One-Page Physics Cheat Sheet for the Wing Lecture",
+   "text": [
+    "72–75 MIN",
+    "Your One-Page Physics Cheat Sheet for the Wing Lecture",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "12 / 13"
+   ],
+   "notes": "Quick recap of all 6 physical laws before the 3-question readiness check."
+  },
+  {
+   "n": 13,
+   "img": "content/slides/physics/slide-13.png",
+   "has_img": true,
+   "tag": "72–75 MIN",
+   "start": 72,
+   "end": 75,
+   "title": "3-Question Physics Warm-Up Before the Wing Lecture",
+   "text": [
+    "72–75 MIN",
+    "3-Question Physics Warm-Up Before the Wing Lecture",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "13 / 13",
+    "Test Your Fluid Intuition (10 Minutes)",
+    "▸ Question 1 — Dynamic Pressure Scale: Compute q_∞ = ½ ρ U_∞² at ρ = 1.225 kg/m³ and U_∞ = 30 m/s. / (Answer: 551.25 Pa — just 0.54% of ambient 101,325 Pa! Preview of why CFD needs FP64!) / ▸ Question 2 — Benchmark Reynolds Number: Compute Re = U_∞ c / ν for chord c = 0.50 m, U_∞ = 30 m/s, ν = 1.5×10⁻⁵ m²/s. / (Answer: Re = 1,000,000 = 10⁶ — right above laminar-turbulent transition!) / ▸ Question 3 — Curvature Sanity Check: As airflow curves downward over the arched top of a wing, where is pressure lower—on the wing skin or 1 m above it, and why? (Lower on the skin, to supply inward centripetal push ∂p/∂n = ρV²/R!)"
+   ],
+   "notes": "With both Prerequisite Lectures complete, students are 100% equipped to walk into 'Aerodynamic Airflow Simulation Over a Wing' and hit every single Aha! moment effortlessly!"
+  }
+ ]
+}

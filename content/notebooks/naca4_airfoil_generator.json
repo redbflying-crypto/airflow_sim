@@ -1,0 +1,127 @@
+{
+ "source": "naca4_airfoil_generator.ipynb",
+ "cells": [
+  {
+   "type": "md",
+   "src": "# Parametric NACA 4-Digit Airfoil Generator & Visualizer\n\nThis notebook implements the parametric wing-shape workflow discussed in `Airflow Sim.txt` using the **NACA 4-digit (`NACA MPXX`)** airfoil family in **FP64 (`float64`)** precision.\n\n### The 3 Shape Knobs (`NACA MPXX`)\n| Knob | Meaning | Example (`NACA 2412`) |\n|---|---|---|\n| **`M`** | Maximum camber (% of chord, $m = M/100$) | `2` $\\rightarrow$ 2% max camber |\n| **`P`** | Position of max camber (tenths of chord, $p = P/10$) | `4` $\\rightarrow$ at 40% chord |\n| **`XX`** | Maximum thickness (% of chord, $t = XX/100$) | `12` $\\rightarrow$ 12% thick |\n\nSet `M = 0` (and `P = 0`) for a **symmetric** airfoil such as the NASA benchmark `NACA 0012`."
+  },
+  {
+   "type": "code",
+   "src": "from pathlib import Path\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nplt.rcParams.update({\n    \"figure.dpi\": 120,\n    \"axes.grid\": True,\n    \"grid.alpha\": 0.3,\n    \"font.size\": 10,\n})\n\nprint(f\"NumPy {np.__version__} | default float dtype: {np.array([1.0]).dtype}\")"
+  },
+  {
+   "type": "md",
+   "src": "## 1. NACA 4-Digit Geometry & Analytical Aerodynamics (FP64)\n\n- **Cosine spacing** clusters points near the leading and trailing edges for accurate curvature.\n- Thickness $y_t(\\bar{x})$ is offset **normal** to the mean camber line $y_c(\\bar{x})$ using $\\theta = \\arctan(dy_c/d\\bar{x})$.\n- **Thin Airfoil Theory** provides instant pre-stall analytical estimates for zero-lift angle $\\alpha_{L=0}$, lift coefficient $C_z = C_l$, and quarter-chord pitching moment $C_{m,c/4}$.\n- **Hoerner form factor** estimates zero-lift profile drag $C_{x,0} = C_{d,0}$ as a function of thickness $t$ and Reynolds number $Re$."
+  },
+  {
+   "type": "code",
+   "src": "def naca4_code(M: int, P: int, XX: int) -> str:\n    \"\"\"Format the canonical 4-digit NACA designation string.\"\"\"\n    p_eff = 0 if M == 0 else P\n    return f\"NACA {int(M):1d}{int(p_eff):1d}{int(XX):02d}\"\n\n\ndef naca4_geometry(\n    M: float,\n    P: float,\n    XX: float,\n    n_points: int = 200,\n    closed_te: bool = True,\n    cosine_spacing: bool = True,\n) -> dict:\n    \"\"\"Generate FP64 NACA 4-digit airfoil coordinates.\n\n    Parameters\n    ----------\n    M : float\n        Max camber in % of chord (0 to 9).\n    P : float\n        Position of max camber in tenths of chord (1 to 9; ignored if M == 0).\n    XX : float\n        Max thickness in % of chord (e.g. 12 for 12%).\n    n_points : int\n        Number of points along chord from leading edge to trailing edge.\n    closed_te : bool\n        If True, use a4 = 0.1036 for a zero-thickness closed trailing edge.\n    cosine_spacing : bool\n        If True, cluster points at leading and trailing edges.\n    \"\"\"\n    m = np.float64(M) / 100.0\n    p = np.float64(P) / 10.0 if M > 0 else np.float64(0.0)\n    t = np.float64(XX) / 100.0\n\n    if cosine_spacing:\n        beta = np.linspace(0.0, np.pi, n_points, dtype=np.float64)\n        x = 0.5 * (1.0 - np.cos(beta))\n    else:\n        x = np.linspace(0.0, 1.0, n_points, dtype=np.float64)\n\n    # Half-thickness distribution\n    a4 = 0.1036 if closed_te else 0.1015\n    yt = 5.0 * t * (\n        0.2969 * np.sqrt(x)\n        - 0.1260 * x\n        - 0.3516 * x**2\n        + 0.2843 * x**3\n        - a4 * x**4\n    )\n\n    # Mean camber line and slope\n    yc = np.zeros_like(x, dtype=np.float64)\n    dyc_dx = np.zeros_like(x, dtype=np.float64)\n    if m > 0.0 and 0.0 < p < 1.0:\n        front = x < p\n        back = ~front\n        yc[front] = (m / p**2) * (2.0 * p * x[front] - x[front] ** 2)\n        yc[back] = (m / (1.0 - p) ** 2) * ((1.0 - 2.0 * p) + 2.0 * p * x[back] - x[back] ** 2)\n        dyc_dx[front] = (2.0 * m / p**2) * (p - x[front])\n        dyc_dx[back] = (2.0 * m / (1.0 - p) ** 2) * (p - x[back])\n\n    theta = np.arctan(dyc_dx)\n    x_u = x - yt * np.sin(theta)\n    y_u = yc + yt * np.cos(theta)\n    x_l = x + yt * np.sin(theta)\n    y_l = yc - yt * np.cos(theta)\n\n    # Selig format: trailing edge -> upper -> leading edge -> lower -> trailing edge\n    x_selig = np.concatenate([x_u[::-1], x_l[1:]])\n    y_selig = np.concatenate([y_u[::-1], y_l[1:]])\n\n    return {\n        \"name\": naca4_code(round(M), round(P), round(XX)),\n        \"m\": float(m),\n        \"p\": float(p),\n        \"t\": float(t),\n        \"x\": x,\n        \"yt\": yt,\n        \"yc\": yc,\n        \"dyc_dx\": dyc_dx,\n        \"x_u\": x_u,\n        \"y_u\": y_u,\n        \"x_l\": x_l,\n        \"y_l\": y_l,\n        \"x_selig\": x_selig,\n        \"y_selig\": y_selig,\n        \"r_le\": float(1.1019 * t**2),\n    }\n\n\ndef thin_airfoil_metrics(\n    M: float,\n    P: float,\n    XX: float,\n    alpha_deg: float = 5.0,\n    re: float = 1e6,\n) -> dict:\n    \"\"\"Analytical Thin Airfoil Theory + Hoerner zero-lift drag estimates.\"\"\"\n    m = np.float64(M) / 100.0\n    p = np.float64(P) / 10.0 if M > 0 else np.float64(0.0)\n    t = np.float64(XX) / 100.0\n\n    # High-resolution quadrature in Glauert variable theta in [0, pi]\n    th = np.linspace(0.0, np.pi, 4000, dtype=np.float64)\n    x = 0.5 * (1.0 - np.cos(th))\n\n    dyc_dx = np.zeros_like(x)\n    if m > 0.0 and 0.0 < p < 1.0:\n        front = x < p\n        back = ~front\n        dyc_dx[front] = (2.0 * m / p**2) * (p - x[front])\n        dyc_dx[back] = (2.0 * m / (1.0 - p) ** 2) * (p - x[back])\n\n    alpha = np.deg2rad(alpha_deg)\n    a0 = alpha - (1.0 / np.pi) * np.trapezoid(dyc_dx, th)\n    a1 = (2.0 / np.pi) * np.trapezoid(dyc_dx * np.cos(th), th)\n    a2 = (2.0 / np.pi) * np.trapezoid(dyc_dx * np.cos(2.0 * th), th)\n\n    alpha_l0_rad = -(1.0 / np.pi) * np.trapezoid(dyc_dx * (np.cos(th) - 1.0), th)\n    cl = 2.0 * np.pi * (a0 + 0.5 * a1)\n    cm_c4 = -0.25 * np.pi * (a1 - a2)\n\n    # Hoerner form-factor estimate for turbulent 2D zero-lift profile drag\n    cf_turb = 0.455 / (np.log10(re) ** 2.58)\n    form_factor = 1.0 + 2.0 * t + 60.0 * (t**4)\n    cd0_est = 2.0 * cf_turb * form_factor\n\n    return {\n        \"alpha_deg\": float(alpha_deg),\n        \"alpha_L0_deg\": float(np.rad2deg(alpha_l0_rad)),\n        \"Cz_thin\": float(cl),\n        \"Cm_c4\": float(cm_c4),\n        \"Cx0_est\": float(cd0_est),\n        \"Cx0_counts\": float(cd0_est * 1e4),\n    }"
+  },
+  {
+   "type": "md",
+   "src": "## 2. Wing Cross-Section Plotting Function\n\nDraws the true-aspect-ratio airfoil profile (upper surface, lower surface, mean camber line, chord line, max camber and max thickness markers) along with thickness/camber curves and analytical aerodynamic metrics."
+  },
+  {
+   "type": "code",
+   "src": "def plot_naca4(\n    M: int = 2,\n    P: int = 4,\n    XX: int = 12,\n    alpha_deg: float = 5.0,\n    closed_te: bool = True,\n    show_details: bool = True,\n):\n    \"\"\"Plot a NACA 4-digit airfoil shape and its geometric/aerodynamic properties.\"\"\"\n    geo = naca4_geometry(M, P, XX, closed_te=closed_te)\n    aero = thin_airfoil_metrics(M, P, XX, alpha_deg=alpha_deg)\n\n    if show_details:\n        fig = plt.figure(figsize=(10.5, 6.2), constrained_layout=True)\n        gs = fig.add_gridspec(2, 2, height_ratios=[1.55, 1.0], width_ratios=[1.5, 1.0])\n        ax = fig.add_subplot(gs[0, :])\n        ax_dist = fig.add_subplot(gs[1, 0])\n        ax_info = fig.add_subplot(gs[1, 1])\n    else:\n        fig, ax = plt.subplots(figsize=(10, 4), constrained_layout=True)\n\n    # Main airfoil shape (true 1:1 aspect ratio)\n    ax.fill(geo[\"x_selig\"], geo[\"y_selig\"], color=\"#dce8f7\", alpha=0.85, zorder=1)\n    ax.plot(geo[\"x_u\"], geo[\"y_u\"], color=\"#1f5aa6\", lw=2.2, label=\"Upper surface (suction)\", zorder=3)\n    ax.plot(geo[\"x_l\"], geo[\"y_l\"], color=\"#c93b2b\", lw=2.2, label=\"Lower surface (pressure)\", zorder=3)\n    ax.plot([0, 1], [0, 0], color=\"#666666\", ls=\":\", lw=1.2, label=\"Chord line\", zorder=2)\n    ax.plot(geo[\"x\"], geo[\"yc\"], color=\"#1e8449\", ls=\"--\", lw=1.6, label=\"Mean camber line\", zorder=4)\n\n    # Annotate max thickness (always near x/c = 0.30)\n    idx_t = int(np.argmax(geo[\"yt\"]))\n    ax.plot(\n        [geo[\"x_l\"][idx_t], geo[\"x_u\"][idx_t]],\n        [geo[\"y_l\"][idx_t], geo[\"y_u\"][idx_t]],\n        color=\"#8e44ad\",\n        lw=1.8,\n        zorder=5,\n        label=f\"Max thickness ({XX:.0f}% at x/c={geo['x'][idx_t]:.2f})\",\n    )\n\n    # Annotate max camber if cambered\n    if geo[\"m\"] > 0:\n        ax.scatter([geo[\"p\"]], [geo[\"m\"]], color=\"#1e8449\", s=45, zorder=6)\n        ax.annotate(\n            f\"Max camber {M:.0f}% @ {P*10:.0f}%c\",\n            xy=(geo[\"p\"], geo[\"m\"]),\n            xytext=(min(geo[\"p\"] + 0.08, 0.72), geo[\"m\"] + 0.09),\n            arrowprops=dict(arrowstyle=\"->\", color=\"#1e8449\", lw=1.1),\n            fontsize=9,\n            color=\"#145a32\",\n        )\n\n    # Freestream velocity vector indicator at leading edge\n    a_rad = np.deg2rad(alpha_deg)\n    arrow_len = 0.13\n    dx, dy = arrow_len * np.cos(a_rad), arrow_len * np.sin(a_rad)\n    ax.annotate(\n        \"\",\n        xy=(-0.03, 0.0),\n        xytext=(-0.03 - dx, -dy),\n        arrowprops=dict(arrowstyle=\"->\", color=\"#2c3e50\", lw=2.0),\n    )\n    ax.text(\n        -0.03 - 0.5 * dx,\n        -0.5 * dy - 0.045,\n        f\"$U_\\\\infty$ ({alpha_deg:.1f}°)\",\n        fontsize=8.5,\n        ha=\"center\",\n        color=\"#2c3e50\",\n    )\n\n    ax.set_aspect(\"equal\", adjustable=\"box\")\n    ax.set_xlim(-0.24, 1.06)\n    y_pad = max(0.22, 0.5 * geo[\"t\"] + geo[\"m\"] + 0.08)\n    ax.set_ylim(-y_pad, y_pad)\n    ax.set_xlabel(\"Normalized Chord ($x/c$)\")\n    ax.set_ylabel(\"Normalized Height ($y/c$)\")\n    ax.set_title(f\"{geo['name']} Wing Cross-Section (True 1:1 Scale)\", fontweight=\"bold\", fontsize=12)\n    ax.legend(loc=\"upper right\", fontsize=8.5, ncol=2, framealpha=0.92)\n\n    if show_details:\n        # Bottom-left: Thickness & camber distribution\n        ax_dist.plot(geo[\"x\"], 2.0 * geo[\"yt\"] * 100, color=\"#8e44ad\", lw=2.0, label=\"Full thickness $2y_t$ (%c)\")\n        ax_dist.plot(geo[\"x\"], geo[\"yc\"] * 100, color=\"#1e8449\", lw=2.0, ls=\"--\", label=\"Mean camber $y_c$ (%c)\")\n        ax_dist.set_xlim(0, 1)\n        ax_dist.set_xlabel(\"Normalized Chord ($x/c$)\")\n        ax_dist.set_ylabel(\"% of Chord\")\n        ax_dist.set_title(\"Thickness & Camber Distributions\")\n        ax_dist.legend(loc=\"upper right\", fontsize=8.5)\n\n        # Bottom-right: Summary metrics card\n        ax_info.axis(\"off\")\n        te_label = \"Closed (a4=0.1036)\" if closed_te else \"Open (a4=0.1015)\"\n        summary = (\n            f\"Airfoil Designation : {geo['name']}\\n\"\n            f\"Trailing Edge       : {te_label}\\n\"\n            f\"LE Radius (r_LE/c)  : {geo['r_le']:.5f}\\n\"\n            f\"────────────────────────────────────\\n\"\n            f\"Analytical Estimates (Re = 1e6)\\n\"\n            f\"Zero-Lift AoA (α_L0): {aero['alpha_L0_deg']:+.2f}°\\n\"\n            f\"Lift Cz (at {alpha_deg:.1f}°)   : {aero['Cz_thin']:.3f}  (thin airfoil)\\n\"\n            f\"Moment Cm (c/4)     : {aero['Cm_c4']:+.4f}\\n\"\n            f\"Est. Cx0 (profile)  : {aero['Cx0_est']:.5f}  ({aero['Cx0_counts']:.1f} counts)\\n\"\n        )\n        ax_info.text(\n            0.03,\n            0.95,\n            summary,\n            va=\"top\",\n            ha=\"left\",\n            family=\"monospace\",\n            fontsize=9.2,\n            bbox=dict(boxstyle=\"round,pad=0.6\", facecolor=\"#f8f9fa\", edgecolor=\"#cbd5e1\"),\n        )\n\n    plt.show()\n\n\n# Preview the classic Cessna 172 airfoil (NACA 2412)\nplot_naca4(M=2, P=4, XX=12, alpha_deg=5.0)"
+  },
+  {
+   "type": "md",
+   "src": "## 3. Interactive Shape Knobs (`M`, `P`, `XX`)\n\nMove the sliders below in JupyterLab / Notebook / VS Code to interactively adjust **camber (`M`)**, **camber position (`P`)**, **thickness (`XX`)**, and **angle of attack (`AoA`)**, or pick one of the presets from `Airflow Sim.txt`."
+  },
+  {
+   "type": "sliders",
+   "note": "In Jupyter this cell builds ipywidgets sliders. In the browser the same knobs are HTML sliders that call plot_naca4(...) on every change.",
+   "original": "PRESETS = {\n    \"Custom\": None,\n    \"NACA 0012 — NASA baseline (symmetric)\": (0, 0, 12),\n    \"NACA 2412 — Cessna 172 classic\": (2, 4, 12),\n    \"NACA 2408 — Thinner, lower Cx (speed)\": (2, 4, 8),\n    \"NACA 4415 — High lift, slow flight\": (4, 4, 15),\n    \"NACA 0006 — Very thin, low Cx (supersonic)\": (0, 0, 6),\n}\n\npreset_dd = widgets.Dropdown(options=list(PRESETS.keys()), value=\"NACA 2412 — Cessna 172 classic\", description=\"Preset:\")\nm_slider = widgets.IntSlider(value=2, min=0, max=9, step=1, description=\"M (Camber %):\", style={\"description_width\": \"initial\"})\np_slider = widgets.IntSlider(value=4, min=1, max=9, step=1, description=\"P (Pos ×10%):\", style={\"description_width\": \"initial\"})\nxx_slider = widgets.IntSlider(value=12, min=4, max=24, step=1, description=\"XX (Thick %):\", style={\"description_width\": \"initial\"})\naoa_slider = widgets.FloatSlider(value=5.0, min=-4.0, max=14.0, step=0.5, description=\"AoA (deg):\", style={\"description_width\": \"initial\"})\nte_check = widgets.Checkbox(value=True, description=\"Closed Trailing Edge (CFD)\")\n\ndef _on_preset_change(change):\n    val = PRESETS.get(change[\"new\"])\n    if val is not None:\n        m_val, p_val, xx_val = val\n        m_slider.value = m_val\n        if p_val > 0:\n            p_slider.value = p_val\n        xx_slider.value = xx_val\n\npreset_dd.observe(_on_preset_change, names=\"value\")\n\nui = widgets.VBox([\n    preset_dd,\n    widgets.HBox([m_slider, p_slider, xx_slider]),\n    widgets.HBox([aoa_slider, te_check]),\n])\n\nout = widgets.interactive_output(\n    plot_naca4,\n    {\n        \"M\": m_slider,\n        \"P\": p_slider,\n        \"XX\": xx_slider,\n        \"alpha_deg\": aoa_slider,\n        \"closed_te\": te_check,\n    },\n)\n\ndisplay(ui, out)",
+   "presets": [
+    [
+     "NACA 0012 — NASA baseline (symmetric)",
+     0,
+     0,
+     12
+    ],
+    [
+     "NACA 2412 — Cessna 172 classic",
+     2,
+     4,
+     12
+    ],
+    [
+     "NACA 2408 — Thinner, lower Cx (speed)",
+     2,
+     4,
+     8
+    ],
+    [
+     "NACA 4415 — High lift, slow flight",
+     4,
+     4,
+     15
+    ],
+    [
+     "NACA 0006 — Very thin, low Cx (supersonic)",
+     0,
+     0,
+     6
+    ]
+   ],
+   "params": [
+    {
+     "name": "M",
+     "label": "M (Camber %)",
+     "min": 0,
+     "max": 9,
+     "step": 1,
+     "value": 2
+    },
+    {
+     "name": "P",
+     "label": "P (Pos ×10%)",
+     "min": 1,
+     "max": 9,
+     "step": 1,
+     "value": 4
+    },
+    {
+     "name": "XX",
+     "label": "XX (Thick %)",
+     "min": 4,
+     "max": 24,
+     "step": 1,
+     "value": 12
+    },
+    {
+     "name": "alpha_deg",
+     "label": "AoA (deg)",
+     "min": -4,
+     "max": 14,
+     "step": 0.5,
+     "value": 5
+    },
+    {
+     "name": "closed_te",
+     "label": "Closed Trailing Edge (CFD)",
+     "type": "checkbox",
+     "value": true
+    }
+   ],
+   "call": "plot_naca4(M={M}, P={P}, XX={XX}, alpha_deg={alpha_deg}, closed_te={closed_te})"
+  },
+  {
+   "type": "md",
+   "src": "## 4. Comparing Classic Shapes & Sweeping Each Knob\n\nVisual comparison of the 5 reference airfoils from `Airflow Sim.txt` plus individual sweeps of **thickness (`XX`)**, **camber (`M`)**, and **camber position (`P`)**."
+  },
+  {
+   "type": "code",
+   "src": "fig, axes = plt.subplots(2, 2, figsize=(12, 5.4), constrained_layout=True)\n\n# Panel 1: Classic reference airfoils from Airflow Sim.txt\nclassics = [\n    (0, 0, 12, \"NACA 0012 (baseline)\"),\n    (2, 4, 12, \"NACA 2412 (Cessna 172)\"),\n    (2, 4, 8, \"NACA 2408 (low Cx)\"),\n    (4, 4, 15, \"NACA 4415 (high lift)\"),\n    (0, 0, 6, \"NACA 0006 (thin)\"),\n]\nax = axes[0, 0]\nfor M, P, XX, label in classics:\n    g = naca4_geometry(M, P, XX)\n    ax.plot(g[\"x_selig\"], g[\"y_selig\"], lw=1.8, label=label)\nax.set_aspect(\"equal\", adjustable=\"box\")\nax.set_xlim(-0.03, 1.03)\nax.set_ylim(-0.18, 0.22)\nax.set_title(\"Classic Airfoils Comparison\", fontweight=\"bold\")\nax.legend(fontsize=8, loc=\"upper right\")\n\n# Panel 2: Sweep Thickness (XX)\nax = axes[0, 1]\nfor XX in [6, 8, 12, 18, 24]:\n    g = naca4_geometry(0, 0, XX)\n    ax.plot(g[\"x_selig\"], g[\"y_selig\"], lw=1.8, label=f\"{g['name']} (t={XX}%)\")\nax.set_aspect(\"equal\", adjustable=\"box\")\nax.set_xlim(-0.03, 1.03)\nax.set_ylim(-0.18, 0.22)\nax.set_title(\"Knob 1: Sweeping Thickness (XX)\", fontweight=\"bold\")\nax.legend(fontsize=8, loc=\"upper right\")\n\n# Panel 3: Sweep Max Camber (M)\nax = axes[1, 0]\nfor M in [0, 2, 4, 6]:\n    g = naca4_geometry(M, 4, 12)\n    ax.plot(g[\"x_selig\"], g[\"y_selig\"], lw=1.8, label=f\"{g['name']} (m={M}%)\")\nax.set_aspect(\"equal\", adjustable=\"box\")\nax.set_xlim(-0.03, 1.03)\nax.set_ylim(-0.18, 0.22)\nax.set_title(\"Knob 2: Sweeping Max Camber (M)\", fontweight=\"bold\")\nax.set_xlabel(\"Normalized Chord ($x/c$)\")\nax.legend(fontsize=8, loc=\"upper right\")\n\n# Panel 4: Sweep Camber Position (P)\nax = axes[1, 1]\nfor P in [2, 4, 6, 8]:\n    g = naca4_geometry(4, P, 12)\n    ax.plot(g[\"x_selig\"], g[\"y_selig\"], lw=1.8, label=f\"{g['name']} (p={P*10}%)\")\nax.set_aspect(\"equal\", adjustable=\"box\")\nax.set_xlim(-0.03, 1.03)\nax.set_ylim(-0.18, 0.22)\nax.set_title(\"Knob 3: Sweeping Camber Position (P)\", fontweight=\"bold\")\nax.set_xlabel(\"Normalized Chord ($x/c$)\")\nax.legend(fontsize=8, loc=\"upper right\")\n\nfor a in axes.flat:\n    a.set_ylabel(\"$y/c$\")\n\nplt.show()"
+  },
+  {
+   "type": "md",
+   "src": "## 5. Export `.dat` Coordinates for XFOIL & OpenFOAM\n\nExports Selig-format FP64 coordinate files (`naca_MPXX.dat`) ready to load into XFOIL (`LOAD naca_2412.dat`) or use to build an OpenFOAM `blockMeshDict` spline."
+  },
+  {
+   "type": "code",
+   "src": "def export_naca4_dat(\n    M: int,\n    P: int,\n    XX: int,\n    output_dir: str = \"airfoils\",\n    n_points: int = 200,\n    closed_te: bool = True,\n) -> Path:\n    \"\"\"Save NACA 4-digit coordinates in Selig .dat format (FP64 precision).\"\"\"\n    geo = naca4_geometry(M, P, XX, n_points=n_points, closed_te=closed_te)\n    out_dir = Path(output_dir)\n    out_dir.mkdir(parents=True, exist_ok=True)\n    p_eff = 0 if M == 0 else P\n    filename = out_dir / f\"naca_{int(M):1d}{int(p_eff):1d}{int(XX):02d}.dat\"\n\n    coords = np.column_stack([geo[\"x_selig\"], geo[\"y_selig\"]])\n    with filename.open(\"w\", encoding=\"utf-8\") as f:\n        f.write(f\"{geo['name']}\\n\")\n        for x_val, y_val in coords:\n            f.write(f\"{x_val:14.10f} {y_val:14.10f}\\n\")\n    return filename\n\n\n# Export the 3 starter airfoils suggested in Airflow Sim.txt\nfor M, P, XX in [(0, 0, 12), (2, 4, 12), (2, 4, 8)]:\n    saved = export_naca4_dat(M, P, XX)\n    print(f\"Saved: {saved.resolve()}\")"
+  }
+ ]
+}

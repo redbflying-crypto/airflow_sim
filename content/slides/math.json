@@ -1,0 +1,279 @@
+{
+ "deck": "math",
+ "title": "Mathematics Prerequisites",
+ "source": "Math_Prerequisites_Slides.pptx",
+ "slides": [
+  {
+   "n": 1,
+   "img": "content/slides/math/slide-01.png",
+   "has_img": true,
+   "tag": "",
+   "start": null,
+   "end": null,
+   "title": "The Mathematical Toolkit for Aerodynamic Airflow",
+   "text": [
+    "PREREQUISITE LECTURE 1  •  MATHEMATICS  •  75 MIN",
+    "The Mathematical Toolkit / for Aerodynamic Airflow",
+    "Radians, Vectors, Slopes, Integrals, Vector Fields & IEEE-754 Precision / — Reading Fluid Equations Like Plain English",
+    "PREPARES YOU FOR",
+    "Aerodynamic Airflow Simulation Over a Wing",
+    "PHILOSOPHY",
+    "Geometric Intuition First → Clean Symbols Second",
+    "CORE SKILL",
+    "Read PDEs & Numerical Precision Without Fear"
+   ],
+   "notes": "Open warmly: write Navier-Stokes on the board and promise students that by minute 75 they will read every single symbol on that board as naturally as English."
+  },
+  {
+   "n": 2,
+   "img": "content/slides/math/slide-02.png",
+   "has_img": true,
+   "tag": "75 MINUTES",
+   "start": null,
+   "end": null,
+   "title": "Math Lecture Roadmap: Five Superpowers in 75 Minutes",
+   "text": [
+    "75 MINUTES",
+    "Math Lecture Roadmap: Five Superpowers in 75 Minutes",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "2 / 13",
+    "Hook: Math as X-Ray",
+    "00–05 min",
+    "Why equations are compact physical stories, not symbol soup.",
+    "1. Radians & Vectors",
+    "05–18 min",
+    "Why sin θ ≈ θ, OpenFOAM 0/U vectors & normal offsets.",
+    "2. Derivatives",
+    "18–32 min",
+    "Local slopes: √x airfoil nose, camber slope & wall shear.",
+    "3. Integrals",
+    "32–46 min",
+    "Adding tiny strips: Cp area, loop ∮ & cosine clustering.",
+    "4. Vector Fields (∇)",
+    "46–60 min",
+    "Gradient (−∇p), Divergence (∇·u = 0) & Laplacian (∇²u).",
+    "5. FP64 & Readiness",
+    "60–75 min",
+    "IEEE-754 mantissas, catastrophic cancellation & warm-ups."
+   ],
+   "notes": "Show students how every single math topic today connects directly to a concrete line of code or equation in the main wing simulation lecture."
+  },
+  {
+   "n": 3,
+   "img": "content/slides/math/slide-03.png",
+   "has_img": true,
+   "tag": "05–18 MIN",
+   "start": 5,
+   "end": 18,
+   "title": "Layer 1: Why Physics Uses Radians & Vector Components",
+   "text": [
+    "05–18 MIN",
+    "Layer 1: Why Physics Uses Radians & Vector Components",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "3 / 13",
+    "Degrees Are History; Radians Are Geometry",
+    "▸ Definition: θ (rad) = arc length / radius = s / R  (full circle = 2π rad = 360°). / ▸ Small-Angle Miracle: ONLY in radians does sin θ ≈ θ and tan θ ≈ θ! At 5° (0.0873 rad), error is just 0.1%. / ▸ Clean Lift Law: Thin Airfoil Theory Cl = 2πα works cleanly ONLY with α in radians. / ▸ Clean Calculus: d/dθ (sin θ) = cos θ — zero messy π/180 conversion factors.",
+    "Two Everyday Vector Tricks in Wing CFD",
+    "▸ Tilting Airflow (OpenFOAM 0/U): Keep the wing horizontal and tilt the inlet wind: U = (U cos α, U sin α, 0). / ▸ 5° Example (30 m/s): Ux = 30 cos 5° = 29.88 m/s,  Uy = 30 sin 5° = 2.61 m/s. / ▸ Normal Offset (NACA Skin): If spine slope has angle θ = arctan(dy_c/dx), the perpendicular normal is (−sin θ, cos θ). / ▸ Exact Upper/Lower Points: x_U,L = x̄ ∓ y_t sin θ,   y_U,L = y_c ± y_t cos θ.",
+    "AHA! #1:  Radians make small angles linear (sin α ≈ α across the entire pre-stall range), and vector decomposition lets us sweep AoA in CFD without rebuilding the mesh!"
+   ],
+   "notes": "Ask: 'Why 360 degrees? Ancient Babylonians liked 360! Does an air molecule care about Babylon?' Explain s/R and show how 5 deg = 0.0873 rad immediately unlocks both OpenFOAM's 0/U and Cl = 2*pi*alpha."
+  },
+  {
+   "n": 4,
+   "img": "content/slides/math/slide-04.png",
+   "has_img": true,
+   "tag": "05–18 MIN",
+   "start": 5,
+   "end": 18,
+   "title": "Visualizing Small Angles & OpenFOAM Velocity Vectors",
+   "text": [
+    "05–18 MIN",
+    "Visualizing Small Angles & OpenFOAM Velocity Vectors",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "4 / 13",
+    "Left: Up to 15° (stall!), θ in radians and sin(θ) are virtually identical.   Right: Exact trigonometry behind OpenFOAM's uniform (29.88 2.61 0) inlet condition."
+   ],
+   "notes": "Point to the green shaded region (<15°): almost every subsonic airplane wing operates right inside the zone where sin(theta) ≈ theta!"
+  },
+  {
+   "n": 5,
+   "img": "content/slides/math/slide-05.png",
+   "has_img": true,
+   "tag": "18–32 MIN",
+   "start": 18,
+   "end": 32,
+   "title": "Layer 2: Derivatives — Local Slopes, Noses & Wall Shear",
+   "text": [
+    "18–32 MIN",
+    "Layer 2: Derivatives — Local Slopes, Noses & Wall Shear",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "5 / 13",
+    "1. The √x Rounded Nose",
+    "y_t ∝ √x  ⇒  dy_t/dx ∝ 1 / (2√x)",
+    "At x = 0, slope → ∞ (vertical tangent!). That builds a smooth parabolic leading edge (r_LE = 1.1019 t² c) so air wraps smoothly instead of tripping.",
+    "2. Smooth Camber Glue",
+    "dy_c/dx = 0 at peak x = p",
+    "NACA 2412 joins two parabolas at x = 0.4. Matching BOTH height y_c(p) = m and slope dy_c/dx = 0 prevents sharp kinks that trigger separation.",
+    "3. Partial Slope ∂u/∂y",
+    "τ_w = μ (∂u / ∂y)|_{y=0}",
+    "Hold x fixed and step upward off the wing skin: how fast does speed ramp from 0 to U_∞? Steeper wall slope = stronger viscous rubbing drag!",
+    "AHA! #2:  A derivative isn't just a calculus rule—it tells the wing how rounded its nose is, whether its spine has a kink, and how hard sticky air rubs its skin!"
+   ],
+   "notes": "Contrast ordinary derivative dy/dx (one variable, chord x) with partial derivative ∂u/∂y (hold x fixed, move vertically off the wing skin). Students instantly grasp why ∂u/∂y controls skin friction!"
+  },
+  {
+   "n": 6,
+   "img": "content/slides/math/slide-06.png",
+   "has_img": true,
+   "tag": "32–46 MIN",
+   "start": 32,
+   "end": 46,
+   "title": "Layer 3: Integrals as Bookkeeping & Cosine Clustering",
+   "text": [
+    "32–46 MIN",
+    "Layer 3: Integrals as Bookkeeping & Cosine Clustering",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "6 / 13",
+    "Three Integrals You Will Meet on a Wing",
+    "▸ 1. Signed Area (Lift from Cp): Cl ≈ ∫₀¹ (Cp,L − Cp,U) dx — add up tiny vertical pressure gaps from nose to tail. / ▸ 2. Closed-Loop Integral (Circulation Γ): Γ = −∮_C u · dl — walk around a closed loop enclosing the wing and sum the tailwind component. / ▸ 3. Closed-Surface Integral (Total Force): F = ∮_S (−p n + τ_w) dS — sum pressure push + friction pull across every tiny wing patch!",
+    "The Cosine Trick: x̄ = ½(1 − cos ϑ)",
+    "▸ Uniform Steps in ϑ ∈ [0, π]: Map an angle ϑ onto chord x̄ ∈ [0, 1]. / ▸ Automatic Nose Clustering: Because cos ϑ changes slowly near 0 and π, points automatically pack densely at the curved nose & sharp tail! / ▸ Double Payoff: Turns Thin Airfoil integrals into clean Fourier cosine series (A₀, A₁, A₂) AND makes high-accuracy CFD/XFOIL coordinate meshes!",
+    "AHA! #3:  Integration is high-precision bookkeeping over tiny strips—and cosine spacing puts our computational budget right where airfoil curvature is sharpest!"
+   ],
+   "notes": "Demystify the circle on ∮: 'That little circle just means you started somewhere, walked all the way around the wing, and came back home.'"
+  },
+  {
+   "n": 7,
+   "img": "content/slides/math/slide-07.png",
+   "has_img": true,
+   "tag": "32–46 MIN",
+   "start": 32,
+   "end": 46,
+   "title": "Slopes, Signed Area & Cosine Node Clustering in Action",
+   "text": [
+    "32–46 MIN",
+    "Slopes, Signed Area & Cosine Node Clustering in Action",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "7 / 13",
+    "Left: Smooth zero-crossing of NACA 2412 slope at x = 0.4.   Right: Cosine nodes pack tightly at x = 0 (nose) and x = 1 (tail) compared to uniform spacing."
+   ],
+   "notes": "Point to the red dots vs gray squares at the bottom of the right panel: exact same number of points (21), yet cosine spacing gives dramatically sharper nose resolution!"
+  },
+  {
+   "n": 8,
+   "img": "content/slides/math/slide-08.png",
+   "has_img": true,
+   "tag": "46–60 MIN",
+   "start": 46,
+   "end": 60,
+   "title": "Layer 4: Taming the ∇ Operator (Fields, Grad, Div, Laplacian)",
+   "text": [
+    "46–60 MIN",
+    "Layer 4: Taming the ∇ Operator (Fields, Grad, Div, Laplacian)",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "8 / 13",
+    "Gradient:  ∇p",
+    "Steepest UPHILL arrow on a scalar map",
+    "∇p = (∂p/∂x, ∂p/∂y, ∂p/∂z) /  / So  −∇p  points steeply DOWNHILL from high pressure to low pressure. /  / Air rolls downhill along −∇p!",
+    "Divergence:  ∇ · u",
+    "Net outflow per unit volume",
+    "∇ · u = ∂u_x/∂x + ∂u_y/∂y + ∂u_z/∂z /  / Setting  ∇ · u = 0  means whatever air enters a tiny cell MUST leave it. /  / That's incompressible flow!",
+    "Laplacian:  ∇²u",
+    "Difference from your neighbors",
+    "∇²u = ∂²u/∂x² + ∂²u/∂y² + ∂²u/∂z² /  / If you are slower than surrounding air, ∇²u > 0 pulls you faster; if faster, ∇²u < 0 slows you down. /  / That's viscous diffusion (μ∇²u)!",
+    "AHA! #4:  Now re-read the board from minute 0:  ∇·u = 0 ('in = out')  and  ρ(u·∇)u = −∇p + μ∇²u ('mass × accel = downhill pressure push + neighborly viscous drag')!"
+   ],
+   "notes": "Callback to minute 0! Point back to the two equations you wrote at the start of class and watch students smile as they translate every symbol out loud."
+  },
+  {
+   "n": 9,
+   "img": "content/slides/math/slide-09.png",
+   "has_img": true,
+   "tag": "46–60 MIN",
+   "start": 46,
+   "end": 60,
+   "title": "Seeing Gradient (−∇p) and Divergence (∇·u) Geometrically",
+   "text": [
+    "46–60 MIN",
+    "Seeing Gradient (−∇p) and Divergence (∇·u) Geometrically",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "9 / 13",
+    "Left: −∇p arrows always cross pressure contours at 90°, accelerating air into the low-pressure suction valley.   Right: Every cell in an incompressible CFD mesh enforces ∇·u = 0."
+   ],
+   "notes": "Compare the pressure contour map to a hiking topographic map: gradient points uphill, minus-gradient is the direction a marble rolls!"
+  },
+  {
+   "n": 10,
+   "img": "content/slides/math/slide-10.png",
+   "has_img": true,
+   "tag": "60–72 MIN",
+   "start": 60,
+   "end": 72,
+   "title": "Layer 5: Computer Numbers & Catastrophic Cancellation",
+   "text": [
+    "60–72 MIN",
+    "Layer 5: Computer Numbers & Catastrophic Cancellation",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "10 / 13",
+    "How Computers Store Real Numbers (IEEE 754)",
+    "▸ Scientific Notation in Binary: x = ± (1.mantissa) × 2^exponent. / ▸ FP32 (Single Precision): 23-bit mantissa ≈ 7 decimal digits. Fast & cheap — ideal for graphics and neural nets. / ▸ FP64 (Double Precision): 52-bit mantissa ≈ 15–17 decimal digits. Standard for CFD, FEA, and orbital mechanics. / ▸ Machine Epsilon (ε): Smallest gap near 1.0:  ~10⁻⁷ (FP32)  vs.  ~2×10⁻¹⁶ (FP64).",
+    "The Wing Subtraction Trap",
+    "▸ The Numbers on a Wing: p_∞ ≈ 101,325 Pa;  shape optimization delta Δp ≈ 5 Pa (0.005% of ambient!). / ▸ Catastrophic Cancellation: Subtracting (101,325 + 5) − 101,325 cancels all leading digits, exposing trailing rounding noise! / ▸ Consequence in FP32: Drag coefficient Cx picks up 5–15% numerical error — making bad wings look good! / ▸ The Cure: Always run OpenFOAM / XFOIL / Fluent in FP64 (double precision).",
+    "AHA! #5:  Subtraction of nearly equal large numbers destroys significant digits—which is why scientific CFD insists on FP64 while AI thrives on FP32/FP16."
+   ],
+   "notes": "Have a volunteer try subtracting 101330 − 101325 on a hypothetical 5-digit calculator: 101330 rounds to 1.0133e5, 101325 rounds to 1.0133e5 → difference = ZERO! Instant 'aha!'"
+  },
+  {
+   "n": 11,
+   "img": "content/slides/math/slide-11.png",
+   "has_img": true,
+   "tag": "60–72 MIN",
+   "start": 60,
+   "end": 72,
+   "title": "Live NumPy Proof: FP32 vs. FP64 Pressure Subtraction",
+   "text": [
+    "60–72 MIN",
+    "Live NumPy Proof: FP32 vs. FP64 Pressure Subtraction",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "11 / 13",
+    "Measured directly in NumPy: FP64 beats FP32 by ~8 orders of magnitude in relative accuracy across aerodynamic pressure deltas!"
+   ],
+   "notes": "Emphasize that the left graph is NOT a cartoon—it was computed directly by running float32 and float64 arithmetic in NumPy!"
+  },
+  {
+   "n": 12,
+   "img": "content/slides/math/slide-12.png",
+   "has_img": true,
+   "tag": "72–75 MIN",
+   "start": 72,
+   "end": 75,
+   "title": "Your One-Page Math Cheat Sheet for the Wing Lecture",
+   "text": [
+    "72–75 MIN",
+    "Your One-Page Math Cheat Sheet for the Wing Lecture",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "12 / 13"
+   ],
+   "notes": "Encourage students to screenshot or keep this cheat sheet handy during the main wing simulation lecture."
+  },
+  {
+   "n": 13,
+   "img": "content/slides/math/slide-13.png",
+   "has_img": true,
+   "tag": "72–75 MIN",
+   "start": 72,
+   "end": 75,
+   "title": "3-Problem Warm-Up Before the Wing Simulation Lecture",
+   "text": [
+    "72–75 MIN",
+    "3-Problem Warm-Up Before the Wing Simulation Lecture",
+    "Aerodynamic Airflow Simulation Over a Wing  |  75-Minute Undergraduate Lecture",
+    "13 / 13",
+    "Try These Before Next Class (10 Minutes)",
+    "▸ Problem 1 — OpenFOAM Inlet Vector: Convert α = 8° to radians and compute the inlet velocity vector (U_x, U_y, 0) for U_∞ = 40 m/s. / (Check: α = 0.1396 rad  →  U = (39.61, 5.57, 0) m/s.) / ▸ Problem 2 — Smooth NACA 2412 Spine: Evaluate BOTH piecewise formulas of y_c(x̄) and dy_c/dx̄ at x̄ = p = 0.4 (with m = 0.02) and confirm height = 0.02 and slope = 0 on both sides. / ▸ Problem 3 — Catch FP32 Cancellation in Python: Run (np.float32(101325.0) + np.float32(0.05)) - np.float32(101325.0) vs. np.float64 in Jupyter and compare the relative error!"
+   ],
+   "notes": "Wrap up! Next stop: Prerequisite Lecture 2 (Physics of Fluid Motion) or straight into Aerodynamic Airflow Simulation Over a Wing!"
+  }
+ ]
+}

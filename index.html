@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airflow Over a Wing — Learning Path</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/common.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/explorer.js"></script>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <h1>Airflow simulation over a wing</h1>
+      <p>From your hand out of a car window to FP64 computational fluid dynamics — one layer at a time. Learn the maths, then the physics, then the five layers of the main lecture, and finish with the “aha” that ties them together.</p>
+      <div class="small" style="color:#cbd5e1">Your progress: <b id="prog-txt" style="color:#fff"></b></div>
+      <div class="overall-bar"><div id="prog-bar" style="width:0"></div></div>
+      <div class="actions">
+        <a class="btn primary" id="continue" href="stage.html">Start learning →</a>
+        <a class="btn" href="lecture.html">Read the main lecture</a>
+        <a class="btn" href="lab.html">Open the Python lab</a>
+        <a class="btn" href="reader.html">Slides + notes</a>
+      </div>
+    </div>
+    <div class="hero-wing" id="hero-wing"></div>
+  </section>
+
+  <div class="how">
+    <div class="card"><h3>1 · Read</h3><p>Each stage shows the matching part of the lecture notes or the main lecture, with its equations and figures.</p></div>
+    <div class="card"><h3>2 · See</h3><p>The slides for that step sit right there. The reader shows every deck next to its notes.</p></div>
+    <div class="card"><h3>3 · Run</h3><p>Python exercises (NumPy + Matplotlib) run in your browser. No install needed.</p></div>
+    <div class="card"><h3>4 · Check</h3><p>A short checkpoint quiz marks the stage done. In step-by-step mode it also unlocks the next stage, so each idea is in place before the next one uses it.</p></div>
+  </div>
+
+  <div id="tracks"></div>
+
+  <div class="path-tools">
+    <span class="small muted">The <b>Unlock all</b> switch in the top bar opens every stage (ON, the default) or makes each checkpoint quiz unlock the next stage (OFF).</span>
+    <button class="btn sm" id="reset">Reset my progress</button>
+  </div>
+  <p class="footer-note">Built from the course files in this folder: the three *_Lecture_Notes.docx and *_Slides.pptx, lecture_aerodynamic_airflow_simulation.md, the two notebooks, aero_lab.py and Airflow Sim.txt. Progress is stored only in this browser.</p>
+</main>
+<script>
+(function () {
+  const { Progress, renderTopbar, esc } = window.App;
+  renderTopbar("path");
+  const c = Progress.count();
+  document.getElementById("prog-txt").textContent = `${c.done} of ${c.total} stages`;
+  document.getElementById("prog-bar").style.width = (100 * c.done / c.total) + "%";
+  const nxt = Progress.nextOpen();
+  const cont = document.getElementById("continue");
+  if (c.done === c.total) { cont.textContent = "Revisit the synthesis 🏁"; cont.href = "stage.html?id=s1"; }
+  else if (nxt) { cont.href = "stage.html?id=" + nxt.id; cont.textContent = c.done ? `Continue: ${nxt.title} →` : "Start with stage 1 →"; }
+
+  const W = window.WingExplorer;
+  document.getElementById("hero-wing").innerHTML = W.svgAirfoil(W.geometry(2, 4, 12), 5, { w: 520, h: 230 });
+
+  const box = document.getElementById("tracks");
+  let n = 0;
+  for (const [key, tr] of Object.entries(window.TRACKS)) {
+    const list = window.STAGES.filter(s => s.track === key);
+    const sec = document.createElement("section");
+    sec.className = "track";
+    sec.innerHTML = `<div class="track-head"><span class="tag" style="background:${tr.color}">${key === "synthesis" ? "Finale" : "Track"}</span><h2>${esc(tr.name)}</h2><span class="muted small">${esc(tr.deckTitle)}</span></div><div class="stage-list"></div>`;
+    const grid = sec.querySelector(".stage-list");
+    for (const s of list) {
+      n++;
+      const st = Progress.status(s.id);
+      const a = document.createElement("a");
+      a.className = `card stage-card ${st === "locked" ? "locked" : ""}`;
+      a.href = "stage.html?id=" + s.id;
+      a.style.setProperty("--track-color", tr.color);
+      a.innerHTML = `<span class="status ${st}">${st === "done" ? "✓ done" : st === "open" ? "open" : "🔒 locked"}</span>
+        <span class="num">STAGE ${n}</span><h3>${esc(s.title)}</h3><p>${esc(s.goal)}</p>`;
+      grid.appendChild(a);
+    }
+    box.appendChild(sec);
+  }
+  document.getElementById("reset").onclick = () => {
+    if (confirm("Reset all checkpoint progress in this browser?")) { Progress.reset(); location.reload(); }
+  };
+})();
+</script>
+</body>
+</html>
